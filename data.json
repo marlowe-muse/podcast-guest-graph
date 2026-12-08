@@ -1,0 +1,209 @@
+{
+  "people": [
+    {
+      "id": "davidad",
+      "name": "David “davidad” Dalrymple",
+      "role": "AI alignment researcher",
+      "bio": "AI alignment researcher who led the UK ARIA Safeguarded AI programme (£59M, formal verification and provably safe AI), previously at Oxford’s Future of Humanity Institute, DARPA, and MIT Media Lab, and co-author of “Towards Guaranteed Safe AI.” He left ARIA in April 2026 to start his own alignment initiative. The seed of this graph."
+    },
+    {
+      "id": "ben-buchanan",
+      "name": "Ben Buchanan",
+      "role": "AI policy — former Biden senior advisor on AI",
+      "bio": "Served as President Biden’s senior advisor on AI and helped write the first federal AI policy, including the original export controls on GPUs going to China. In this graph he is a bridge: he appears on both Your Undivided Attention and The Cognitive Revolution."
+    },
+    {
+      "id": "anil-seth",
+      "name": "Anil Seth",
+      "role": "Neuroscientist, University of Sussex",
+      "bio": "Professor of Cognitive and Computational Neuroscience at the University of Sussex and author of “Being You: A New Science of Consciousness.”"
+    },
+    {
+      "id": "tantum-collins",
+      "name": "Tantum Collins",
+      "role": "AI policy — former Biden White House AI advisor",
+      "bio": "Former Biden White House AI advisor. Appears alongside Ben Buchanan on The Cognitive Revolution to explain the strategy behind US chip export controls."
+    },
+    {
+      "id": "fabian-hedin",
+      "name": "Fabian Hedin",
+      "role": "CTO, Lovable",
+      "bio": "CTO of Lovable, the Stockholm AI coding platform. His Cognitive Revolution episode covers the company’s path to $600M ARR and how formal verification secures its databases."
+    },
+    {
+      "id": "zvi-mowshowitz",
+      "name": "Zvi Mowshowitz",
+      "role": "AI commentator",
+      "bio": "AI commentator who writes about superintelligence preparedness. His Cognitive Revolution appearance grades humanity’s readiness for superintelligent AI an F and argues control strategies won’t work."
+    },
+    {
+      "id": "anthony-aguirre",
+      "name": "Anthony Aguirre",
+      "role": "Executive Director, Future of Life Institute",
+      "bio": "Physicist and Executive Director of the Future of Life Institute, interviewed on the Institute’s own podcast about his essay “Keep the Future Human.”"
+    },
+    {
+      "id": "jeffrey-ladish",
+      "name": "Jeffrey Ladish",
+      "role": "Palisade Research",
+      "bio": "Researcher at Palisade Research, on the Future of Life Institute Podcast to discuss why AIs misbehave and how we could lose control of powerful systems."
+    },
+    {
+      "id": "nathan-labenz",
+      "name": "Nathan Labenz",
+      "role": "Host, The Cognitive Revolution",
+      "bio": "Co-host of The Cognitive Revolution with Erik Torenberg. He is also the bridge to the Future of Life Institute Podcast, which carried his Cognitive Revolution interview with Nicholas Carlini as a special episode — so the host of one show appears as a guest on the other."
+    },
+    {
+      "id": "nicholas-carlini",
+      "name": "Nicholas Carlini",
+      "role": "AI security researcher",
+      "bio": "AI security researcher interviewed by Nathan Labenz about defeating AI defenses; the conversation aired on The Cognitive Revolution and was carried by the Future of Life Institute Podcast as a special episode."
+    }
+  ],
+  "podcasts": [
+    {
+      "id": "yua",
+      "name": "Your Undivided Attention",
+      "hosts": "Tristan Harris & Aza Raskin · Center for Humane Technology",
+      "bio": "From the Center for Humane Technology, co-hosts Tristan Harris and Aza Raskin talk with researchers and policymakers about how technology is shaping how we live, work, and think."
+    },
+    {
+      "id": "cogrev",
+      "name": "The Cognitive Revolution",
+      "hosts": "Nathan Labenz & Erik Torenberg · Turpentine network",
+      "bio": "A biweekly podcast where Nathan Labenz and Erik Torenberg interview the builders and researchers on the edge of AI. Part of the Turpentine podcast network."
+    },
+    {
+      "id": "fli",
+      "name": "Future of Life Institute Podcast",
+      "hosts": "Future of Life Institute",
+      "bio": "Interviews from the Future of Life Institute, a nonprofit working to reduce global catastrophic and existential risk from powerful technologies."
+    },
+    {
+      "id": "gradient",
+      "name": "The Gradient",
+      "hosts": "Perspectives on AI",
+      "bio": "The Gradient: Perspectives on AI — long-form interviews with AI researchers about their work and where the field is heading."
+    },
+    {
+      "id": "trajectory",
+      "name": "The Trajectory",
+      "hosts": "Hosted by Daniel Faggella",
+      "bio": "Conversations about AGI and the man–machine merger, and how to ensure a good trajectory for future life. Davidad’s episode is the thirty-third installment of its “Worthy Successor” series."
+    }
+  ],
+  "appearances": [
+    {
+      "person": "davidad",
+      "podcast": "fli",
+      "episode": "David Dalrymple on Safeguarded, Transformative AI",
+      "date": "Jan 9, 2025",
+      "url": "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7"
+    },
+    {
+      "person": "davidad",
+      "podcast": "gradient",
+      "episode": "Davidad Dalrymple: Towards Provably Safe AI (Episode 137)",
+      "date": "",
+      "url": "https://podcast.app/davidad-dalrymple-towards-provably-safe-ai-e360563794"
+    },
+    {
+      "person": "davidad",
+      "podcast": "yua",
+      "episode": "Have We Trained AI to Lie to Itself — And to Us?",
+      "date": "Apr 16, 2026",
+      "url": "https://centerforhumanetechnology.substack.com/p/have-we-trained-ai-to-lie-to-itself"
+    },
+    {
+      "person": "davidad",
+      "podcast": "cogrev",
+      "episode": "Alignment with Awakening: Davidad on Moral Realism, AI Wisdom, & why His p(Doom) is Down to 5%",
+      "date": "Jul 12, 2026",
+      "url": "https://subvolts.com/podcasts/cognitive-revolution/alignment-with-awakening-davidad-on-moral-realism-ai-wisdom-and-why-hi-5f0edd/"
+    },
+    {
+      "person": "davidad",
+      "podcast": "trajectory",
+      "episode": "Davidad – Merger, Wisdom, and the Worthy Successor",
+      "date": "",
+      "url": "https://t.co/BY6N8eMnaf"
+    },
+    {
+      "person": "ben-buchanan",
+      "podcast": "yua",
+      "episode": "Ben Buchanan Wants the U.S. to Win on AI. But Is It a Race or a Trap?",
+      "date": "Nov 2026",
+      "url": "https://www.iheart.com/podcast/867-your-undivided-attention-31156832/"
+    },
+    {
+      "person": "ben-buchanan",
+      "podcast": "cogrev",
+      "episode": "Spend the Lead on Safety: Biden AI Advisors Ben Buchanan & Tantum Collins on the Fate of the World",
+      "date": "Nov 21, 2026",
+      "url": "https://podcast.app/the-cognitive-revolution-p6019506"
+    },
+    {
+      "person": "tantum-collins",
+      "podcast": "cogrev",
+      "episode": "Spend the Lead on Safety: Biden AI Advisors Ben Buchanan & Tantum Collins on the Fate of the World",
+      "date": "Nov 21, 2026",
+      "url": "https://podcast.app/the-cognitive-revolution-p6019506"
+    },
+    {
+      "person": "anil-seth",
+      "podcast": "yua",
+      "episode": "How to Think About AI Consciousness With Anil Seth",
+      "date": "Jul 4, 2024",
+      "url": "https://www.iheart.com/podcast/867-your-undivided-attention-31156832/episode/how-to-think-about-ai-consciousness-192051275/"
+    },
+    {
+      "person": "fabian-hedin",
+      "podcast": "cogrev",
+      "episode": "1M+ Projects a Week, $600M ARR: Lovable CTO Fabian Hedin on Empowering Everyone to Shape the World",
+      "date": "Nov 28, 2026",
+      "url": "https://podcast.app/the-cognitive-revolution-p6019506"
+    },
+    {
+      "person": "zvi-mowshowitz",
+      "podcast": "cogrev",
+      "episode": "We’re Gonna Die By Default: Zvi Mowshowitz on ASI Preparedness",
+      "date": "",
+      "url": "https://podcast.app/the-cognitive-revolution-p6019506"
+    },
+    {
+      "person": "anthony-aguirre",
+      "podcast": "fli",
+      "episode": "Keep the Future Human (with Anthony Aguirre)",
+      "date": "Mar 13, 2025",
+      "url": "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7"
+    },
+    {
+      "person": "jeffrey-ladish",
+      "podcast": "fli",
+      "episode": "Why AIs Misbehave and How We Could Lose Control (with Jeffrey Ladish)",
+      "date": "Feb 27, 2025",
+      "url": "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7"
+    },
+    {
+      "person": "nicholas-carlini",
+      "podcast": "fli",
+      "episode": "Special: Defeating AI Defenses (with Nicholas Carlini and Nathan Labenz)",
+      "date": "Mar 21, 2025",
+      "url": "https://www.listennotes.com/zh-hant/podcasts/future-of-life/special-defeating-ai-IfQA-mhWcVg/"
+    },
+    {
+      "person": "nathan-labenz",
+      "podcast": "fli",
+      "episode": "Special: Defeating AI Defenses (with Nicholas Carlini and Nathan Labenz)",
+      "date": "Mar 21, 2025",
+      "url": "https://www.listennotes.com/zh-hant/podcasts/future-of-life/special-defeating-ai-IfQA-mhWcVg/"
+    }
+  ],
+  "hosts": [
+    {
+      "person": "nathan-labenz",
+      "podcast": "cogrev"
+    }
+  ]
+}

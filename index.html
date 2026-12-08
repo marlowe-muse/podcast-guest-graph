@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Podcast Guest Graph</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Serif:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f6f2ea;
+        --surface: #fffdf7;
+        --surface-2: #efe9db;
+        --ink: #1d2320;
+        --muted: #5d675f;
+        --line: #ddd3bf;
+        --teal: #0d6e5f;
+        --teal-ink: #0a574b;
+        --teal-soft: #dcefe8;
+        --amber: #9a5a06;
+        --amber-soft: #f6e8cb;
+        --focus: #0d6e5f;
+        --shadow: 0 1px 2px rgba(29,35,32,.06), 0 8px 24px rgba(29,35,32,.06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #12150f;
+          --surface: #1a1e19;
+          --surface-2: #23281f;
+          --ink: #ede8da;
+          --muted: #a9b0a2;
+          --line: #39402f;
+          --teal: #57c7ae;
+          --teal-ink: #8fe0cd;
+          --teal-soft: #173730;
+          --amber: #e3a94e;
+          --amber-soft: #3b2d12;
+          --focus: #57c7ae;
+          --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+        }
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
+      a { color: var(--teal-ink); }
+      a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+        outline: 2px solid var(--focus); outline-offset: 2px;
+      }
+
+      /* ---------- intro ---------- */
+      .intro { padding: 36px 0 8px; max-width: 760px; }
+      .intro h1 {
+        font-family: "IBM Plex Serif", Georgia, serif;
+        font-size: clamp(1.7rem, 4.5vw, 2.6rem);
+        line-height: 1.12; margin: 0 0 12px; font-weight: 700;
+      }
+      .intro p { margin: 0 0 10px; color: var(--ink); font-size: 1.05rem; }
+      .intro p.sub { color: var(--muted); font-size: .98rem; }
+      .stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: .88rem; box-shadow: var(--shadow);
+      }
+      .stat strong { font-family: "IBM Plex Mono", monospace; font-weight: 600; }
+
+      /* ---------- toolbar ---------- */
+      .toolbar {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+        margin: 26px 0 14px;
+      }
+      .search {
+        flex: 1 1 240px; display: flex; align-items: center; gap: 8px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+        padding: 0 12px;
+      }
+      .search svg { flex: none; opacity: .55; }
+      .search input {
+        border: 0; background: transparent; color: var(--ink); width: 100%;
+        font: inherit; font-size: .98rem; padding: 8px 0;
+      }
+      .search input:focus { outline: none; }
+      .search:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
+      .chip-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 16px; font: inherit; font-size: .9rem; cursor: pointer;
+      }
+      .chip-btn[aria-pressed="true"] { background: var(--teal); border-color: var(--teal); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .chip-btn[aria-pressed="true"] { color: #0c1512; font-weight: 600; }
+      }
+      .btn-davidad {
+        border: 1px solid var(--teal); background: var(--teal-soft); color: var(--teal-ink);
+        border-radius: 999px; padding: 6px 16px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+      }
+
+      /* ---------- graph + detail ---------- */
+      .stage {
+        display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+        gap: 18px; align-items: start;
+      }
+      @media (max-width: 900px) { .stage { grid-template-columns: 1fr; } }
+      .graph-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 10px 6px 4px;
+      }
+      .graph-head {
+        display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: baseline;
+        padding: 6px 12px 2px;
+      }
+      .graph-head h2 { font-family: "IBM Plex Serif", serif; font-size: 1.15rem; margin: 0; }
+      .legend { display: flex; gap: 16px; font-size: .83rem; color: var(--muted); margin-left: auto; }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--teal); display: inline-block; }
+      .sq { width: 12px; height: 12px; border-radius: 3px; background: var(--amber); display: inline-block; }
+      .dashsample { width: 22px; border-top: 2px dashed var(--muted); display: inline-block; vertical-align: middle; }
+      svg#graph { width: 100%; height: auto; display: block; }
+      .edge { stroke: var(--muted); stroke-width: 1.4; opacity: .45; }
+      .edge.host { stroke-dasharray: 5 4; opacity: .5; }
+      .edge.lit { stroke: var(--teal); stroke-width: 2.4; opacity: 1; }
+      .edge.dim { opacity: .08; }
+      .node { cursor: pointer; }
+      .node .halo { fill: transparent; }
+      .node.person circle.body { fill: var(--teal); stroke: var(--surface); stroke-width: 2.5; }
+      .node.person text { fill: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-size: 13.5px; font-weight: 600; }
+      .node.person .initials { fill: #fff; font-size: 14px; font-weight: 700; pointer-events: none; }
+      @media (prefers-color-scheme: dark) { .node.person .initials { fill: #0c1512; } }
+      .node.podcast rect.body { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.6; }
+      .node.podcast text { fill: var(--ink); font-family: "IBM Plex Sans", sans-serif; font-size: 12.5px; font-weight: 600; }
+      .node.podcast .count { fill: var(--muted); font-size: 11px; font-weight: 500; font-family: "IBM Plex Mono", monospace; }
+      .node.selected.person circle.body { stroke: var(--ink); stroke-width: 3; }
+      .node.selected.podcast rect.body { stroke: var(--ink); stroke-width: 2.6; }
+      .node.dim { opacity: .22; }
+      .node.filtered-out { opacity: .12; pointer-events: none; }
+      .graph-note { padding: 2px 14px 12px; font-size: .85rem; color: var(--muted); margin: 0; }
+
+      /* ---------- detail panel ---------- */
+      .detail {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 22px 22px 18px; position: sticky; top: 14px;
+      }
+      @media (max-width: 900px) { .detail { position: static; } }
+      .detail .kind {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+        letter-spacing: .08em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px;
+        background: var(--teal-soft); color: var(--teal-ink); margin-bottom: 10px;
+      }
+      .detail .kind.pod { background: var(--amber-soft); color: var(--amber); }
+      .detail h2 { font-family: "IBM Plex Serif", serif; font-size: 1.55rem; line-height: 1.15; margin: 0 0 4px; }
+      .detail .aka { color: var(--muted); font-size: .95rem; margin: 0 0 10px; }
+      .detail .bio { margin: 0 0 16px; font-size: .97rem; }
+      .detail h3 {
+        font-size: .8rem; letter-spacing: .07em; text-transform: uppercase; color: var(--muted);
+        margin: 18px 0 8px; font-weight: 600;
+      }
+      .appearance {
+        border-top: 1px solid var(--line); padding: 11px 0;
+      }
+      .appearance:first-of-type { border-top: 0; padding-top: 2px; }
+      .appearance .show-link {
+        font-weight: 600; color: var(--ink); background: none; border: 0; padding: 0;
+        font: inherit; font-weight: 600; cursor: pointer; text-align: left; min-height: 0;
+      }
+      .appearance .show-link:hover { color: var(--teal-ink); text-decoration: underline; }
+      .appearance .ep { display: block; font-size: .93rem; margin-top: 2px; }
+      .appearance .meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; color: var(--muted); margin-top: 3px; }
+      .appearance .meta a { font-size: .84rem; }
+      .person-link {
+        display: inline-block; border: 1px solid var(--line); background: var(--surface-2);
+        border-radius: 999px; padding: 5px 13px; margin: 0 6px 8px 0; font-size: .9rem;
+        color: var(--ink); cursor: pointer; font: inherit; min-height: 2.25rem;
+      }
+      .person-link:hover { border-color: var(--teal); }
+      .person-link small { color: var(--muted); }
+      .empty-note { color: var(--muted); font-size: .93rem; }
+
+      /* ---------- directories ---------- */
+      section.block { margin-top: 52px; }
+      section.block > h2 {
+        font-family: "IBM Plex Serif", serif; font-size: 1.5rem; margin: 0 0 6px;
+      }
+      section.block > p.lede { color: var(--muted); margin: 0 0 18px; max-width: 680px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 18px; text-align: left; cursor: pointer; font: inherit; color: var(--ink);
+        box-shadow: var(--shadow); width: 100%;
+      }
+      .card:hover { border-color: var(--teal); }
+      .card.active { border-color: var(--teal); box-shadow: 0 0 0 1.5px var(--teal), var(--shadow); }
+      .card h3 { margin: 0 0 3px; font-size: 1.06rem; font-family: "IBM Plex Serif", serif; }
+      .card .role { color: var(--muted); font-size: .88rem; margin: 0 0 10px; }
+      .card .shows { font-size: .88rem; margin: 0; }
+      .card .shows li { margin: 2px 0; }
+      .card ul { padding-left: 18px; margin: 0; }
+      .badge {
+        display: inline-block; font-family: "IBM Plex Mono", monospace; font-size: .72rem;
+        background: var(--teal-soft); color: var(--teal-ink); border-radius: 999px; padding: 2px 9px; margin-bottom: 9px;
+      }
+      .badge.pod { background: var(--amber-soft); color: var(--amber); }
+      .no-results { color: var(--muted); padding: 14px 2px; display: none; }
+
+      /* ---------- open source / data ---------- */
+      .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+      @media (max-width: 820px) { .split { grid-template-columns: minmax(0, 1fr); } }
+      .panel {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+        padding: 20px 22px; box-shadow: var(--shadow); min-width: 0;
+      }
+      .panel h3 { font-family: "IBM Plex Serif", serif; margin: 0 0 8px; font-size: 1.15rem; }
+      .panel p { margin: 0 0 10px; font-size: .95rem; }
+      .panel ol, .panel ul { margin: 0 0 10px; padding-left: 20px; font-size: .95rem; }
+      .panel li { margin: 4px 0; }
+      code {
+        font-family: "IBM Plex Mono", monospace; font-size: .86em;
+        background: var(--surface-2); border-radius: 4px; padding: 1px 5px;
+      }
+      pre.data {
+        background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; font-family: "IBM Plex Mono", monospace;
+        font-size: .76rem; line-height: 1.5; max-height: 300px; overflow-y: auto; margin: 0 0 12px;
+        white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%;
+      }
+      .dl-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+      .dl-btn {
+        border: 1px solid var(--teal); background: var(--teal); color: #fff; border-radius: 9px;
+        padding: 7px 15px; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer;
+      }
+      @media (prefers-color-scheme: dark) { .dl-btn { color: #0c1512; } }
+      .dl-btn.ghost { background: transparent; color: var(--teal-ink); }
+      .copied { font-size: .85rem; color: var(--teal-ink); align-self: center; min-width: 70px; }
+
+      footer {
+        margin-top: 56px; border-top: 1px solid var(--line); padding-top: 20px;
+        color: var(--muted); font-size: .88rem;
+      }
+      footer h2 { font-size: .95rem; color: var(--ink); margin: 0 0 8px; font-family: "IBM Plex Sans", sans-serif; }
+      footer ul { padding-left: 18px; margin: 0 0 14px; }
+      footer li { margin: 3px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <h1>Who&rsquo;s been on what &mdash; and who that connects them to</h1>
+        <p>Every podcast appearance is a link between a person and a show. Follow enough of them and a map appears: guests who bridge two shows, hosts who turn up as guests elsewhere, whole clusters of people who keep meeting on each other&rsquo;s microphones.</p>
+        <p class="sub">Click any person to see every podcast they&rsquo;ve been on. Click any podcast to see its guests. Start with Davidad &mdash; he&rsquo;s the seed this graph grew from.</p>
+        <div class="stats" id="stats"></div>
+      </header>
+
+      <div class="toolbar" role="group" aria-label="Graph controls">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input id="search" type="search" placeholder="Search people or podcasts&hellip;" aria-label="Search people or podcasts" />
+        </label>
+        <button class="chip-btn" id="filter-all" aria-pressed="true">All</button>
+        <button class="chip-btn" id="filter-people" aria-pressed="false">People</button>
+        <button class="chip-btn" id="filter-pods" aria-pressed="false">Podcasts</button>
+        <button class="btn-davidad" id="btn-davidad">Show Davidad</button>
+      </div>
+
+      <div class="stage">
+        <div class="graph-card">
+          <div class="graph-head">
+            <h2>The graph</h2>
+            <div class="legend" aria-hidden="true">
+              <span><i class="dot"></i> Person</span>
+              <span><i class="sq"></i> Podcast</span>
+              <span><i class="dashsample"></i> Hosts</span>
+            </div>
+          </div>
+          <svg id="graph" viewBox="0 0 960 650" role="group" aria-label="Interactive graph of people and podcasts"></svg>
+          <p class="graph-note">Solid lines are guest appearances. The dashed line marks a hosting link &mdash; Nathan Labenz hosts The Cognitive Revolution and appears as a guest on the Future of Life Institute Podcast, which is what ties those two shows together here.</p>
+        </div>
+
+        <aside class="detail" id="detail" aria-live="polite"></aside>
+      </div>
+
+      <section class="block" id="people-block">
+        <h2>People</h2>
+        <p class="lede">Everyone in the graph, with the shows they&rsquo;ve appeared on. Select a card to load them into the graph and detail panel.</p>
+        <div class="cards" id="people-cards"></div>
+        <p class="no-results" id="people-none">No people match your search.</p>
+      </section>
+
+      <section class="block" id="pods-block">
+        <h2>Podcasts</h2>
+        <p class="lede">The shows in the graph and the guests from this collection who have appeared on each.</p>
+        <div class="cards" id="pod-cards"></div>
+        <p class="no-results" id="pods-none">No podcasts match your search.</p>
+      </section>
+
+      <section class="block">
+        <h2>Take it with you: the data and the code</h2>
+        <p class="lede">This page is one self-contained HTML file, and the graph is drawn from a small plain-text dataset &mdash; people, podcasts, and appearances as JSON. Nothing is locked inside the page: download the data, copy the file, host it anywhere.</p>
+        <div class="split">
+          <div class="panel">
+            <h3>The dataset</h3>
+            <p>Three lists. A <code>person</code> has an id and a name; a <code>podcast</code> has an id and a title; an <code>appearance</code> joins one of each and carries the episode title, date, and a source link. Add a row to add a guest &mdash; the graph, cards, and counts all rebuild from the data.</p>
+            <pre class="data" id="data-preview" aria-label="Dataset preview"></pre>
+            <div class="dl-row">
+              <button class="dl-btn" id="dl-data">Download data.json</button>
+              <button class="dl-btn ghost" id="copy-data">Copy JSON</button>
+              <span class="copied" id="copy-note" role="status"></span>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Fork it &amp; host your own copy</h3>
+            <p>Everything a repository needs is downloadable from this page &mdash; the site itself, the dataset, a README, and the MIT license. The one step that has to be done by the account owner is creating the GitHub account and repo (sign-up needs your own email and verification). After that it&rsquo;s four steps:</p>
+            <ol>
+              <li>Create a free account at <a href="https://github.com" target="_blank" rel="noopener">github.com</a> if you don&rsquo;t have one, then create a new public repository named <code>podcast-guest-graph</code>.</li>
+              <li>Add the four downloaded files: <code>index.html</code>, <code>data.json</code>, <code>README.md</code>, and <code>LICENSE</code>. Once they&rsquo;re in, anyone can fork or download the repo and run their own copy.</li>
+              <li>In the repo, open <em>Settings &rarr; Pages</em> and publish from the main branch. GitHub gives you a public URL anyone can open &mdash; and the repo and the live page can link to each other.</li>
+              <li>No GitHub? The same files work dropped into Netlify, Vercel, Cloudflare Pages, or any static web host &mdash; there is no server or database to set up.</li>
+            </ol>
+            <div class="dl-row">
+              <button class="dl-btn" id="dl-page">Download index.html</button>
+              <button class="dl-btn ghost" id="dl-readme">Download README.md</button>
+              <button class="dl-btn ghost" id="dl-license">Download LICENSE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <h2>Sources &amp; notes</h2>
+        <ul id="source-list"></ul>
+        <p>Snapshot built December 3, 2026. Appearances are the ones verified from the episode pages and show notes linked above &mdash; a starting collection centred on Davidad, not a complete catalogue of any show. Episode dates are the release dates given by the shows&rsquo; own listings.</p>
+      </footer>
+    </div>
+    <script>
+      "use strict";
+
+      /* ================= Dataset =================
+         People, podcasts, appearances. Every appearance below was verified
+         against the show's own episode listing or show notes (see Sources). */
+      var PEOPLE = [
+        { id: "davidad", name: "David “davidad” Dalrymple", short: "Davidad", initials: "DD",
+          role: "AI alignment researcher",
+          bio: "AI alignment researcher who led the UK ARIA Safeguarded AI programme (£59M, formal verification and provably safe AI), previously at Oxford’s Future of Humanity Institute, DARPA, and MIT Media Lab, and co-author of “Towards Guaranteed Safe AI.” He left ARIA in April 2026 to start his own alignment initiative. The seed of this graph." },
+        { id: "ben-buchanan", name: "Ben Buchanan", short: "Ben Buchanan", initials: "BB",
+          role: "AI policy — former Biden senior advisor on AI",
+          bio: "Served as President Biden’s senior advisor on AI and helped write the first federal AI policy, including the original export controls on GPUs going to China. In this graph he is a bridge: he appears on both Your Undivided Attention and The Cognitive Revolution." },
+        { id: "anil-seth", name: "Anil Seth", short: "Anil Seth", initials: "AS",
+          role: "Neuroscientist, University of Sussex",
+          bio: "Professor of Cognitive and Computational Neuroscience at the University of Sussex and author of “Being You: A New Science of Consciousness.”" },
+        { id: "tantum-collins", name: "Tantum Collins", short: "Tantum Collins", initials: "TC",
+          role: "AI policy — former Biden White House AI advisor",
+          bio: "Former Biden White House AI advisor. Appears alongside Ben Buchanan on The Cognitive Revolution to explain the strategy behind US chip export controls." },
+        { id: "fabian-hedin", name: "Fabian Hedin", short: "Fabian Hedin", initials: "FH",
+          role: "CTO, Lovable",
+          bio: "CTO of Lovable, the Stockholm AI coding platform. His Cognitive Revolution episode covers the company’s path to $600M ARR and how formal verification secures its databases." },
+        { id: "zvi-mowshowitz", name: "Zvi Mowshowitz", short: "Zvi Mowshowitz", initials: "ZM",
+          role: "AI commentator",
+          bio: "AI commentator who writes about superintelligence preparedness. His Cognitive Revolution appearance grades humanity’s readiness for superintelligent AI an F and argues control strategies won’t work." },
+        { id: "anthony-aguirre", name: "Anthony Aguirre", short: "Anthony Aguirre", initials: "AA",
+          role: "Executive Director, Future of Life Institute",
+          bio: "Physicist and Executive Director of the Future of Life Institute, interviewed on the Institute’s own podcast about his essay “Keep the Future Human.”" },
+        { id: "jeffrey-ladish", name: "Jeffrey Ladish", short: "Jeffrey Ladish", initials: "JL",
+          role: "Palisade Research",
+          bio: "Researcher at Palisade Research, on the Future of Life Institute Podcast to discuss why AIs misbehave and how we could lose control of powerful systems." },
+        { id: "nathan-labenz", name: "Nathan Labenz", short: "Nathan Labenz", initials: "NL",
+          role: "Host, The Cognitive Revolution",
+          bio: "Co-host of The Cognitive Revolution with Erik Torenberg. He is also the bridge to the Future of Life Institute Podcast, which carried his Cognitive Revolution interview with Nicholas Carlini as a special episode — so the host of one show appears as a guest on the other." },
+        { id: "nicholas-carlini", name: "Nicholas Carlini", short: "Nicholas Carlini", initials: "NC",
+          role: "AI security researcher",
+          bio: "AI security researcher interviewed by Nathan Labenz about defeating AI defenses; the conversation aired on The Cognitive Revolution and was carried by the Future of Life Institute Podcast as a special episode." }
+      ];
+
+      var PODCASTS = [
+        { id: "yua", name: "Your Undivided Attention", short: "Your Undivided Attention",
+          lines: ["Your Undivided", "Attention"],
+          hosts: "Tristan Harris & Aza Raskin · Center for Humane Technology",
+          bio: "From the Center for Humane Technology, co-hosts Tristan Harris and Aza Raskin talk with researchers and policymakers about how technology is shaping how we live, work, and think." },
+        { id: "cogrev", name: "The Cognitive Revolution", short: "Cognitive Revolution",
+          lines: ["The Cognitive", "Revolution"],
+          hosts: "Nathan Labenz & Erik Torenberg · Turpentine network",
+          bio: "A biweekly podcast where Nathan Labenz and Erik Torenberg interview the builders and researchers on the edge of AI. Part of the Turpentine podcast network." },
+        { id: "fli", name: "Future of Life Institute Podcast", short: "Future of Life Institute",
+          lines: ["Future of Life", "Institute Podcast"],
+          hosts: "Future of Life Institute",
+          bio: "Interviews from the Future of Life Institute, a nonprofit working to reduce global catastrophic and existential risk from powerful technologies." },
+        { id: "gradient", name: "The Gradient", short: "The Gradient",
+          lines: ["The Gradient"],
+          hosts: "Perspectives on AI",
+          bio: "The Gradient: Perspectives on AI — long-form interviews with AI researchers about their work and where the field is heading." },
+        { id: "trajectory", name: "The Trajectory", short: "The Trajectory",
+          lines: ["The Trajectory"],
+          hosts: "Hosted by Daniel Faggella",
+          bio: "Conversations about AGI and the man–machine merger, and how to ensure a good trajectory for future life. Davidad’s episode is the thirty-third installment of its “Worthy Successor” series." }
+      ];
+
+      /* url = the episode or show page the appearance was verified from */
+      var APPEARANCES = [
+        { person: "davidad", podcast: "fli",
+          episode: "David Dalrymple on Safeguarded, Transformative AI",
+          date: "Jan 9, 2025",
+          url: "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7" },
+        { person: "davidad", podcast: "gradient",
+          episode: "Davidad Dalrymple: Towards Provably Safe AI (Episode 137)",
+          date: "",
+          url: "https://podcast.app/davidad-dalrymple-towards-provably-safe-ai-e360563794" },
+        { person: "davidad", podcast: "yua",
+          episode: "Have We Trained AI to Lie to Itself — And to Us?",
+          date: "Apr 16, 2026",
+          url: "https://centerforhumanetechnology.substack.com/p/have-we-trained-ai-to-lie-to-itself" },
+        { person: "davidad", podcast: "cogrev",
+          episode: "Alignment with Awakening: Davidad on Moral Realism, AI Wisdom, & why His p(Doom) is Down to 5%",
+          date: "Jul 12, 2026",
+          url: "https://subvolts.com/podcasts/cognitive-revolution/alignment-with-awakening-davidad-on-moral-realism-ai-wisdom-and-why-hi-5f0edd/" },
+        { person: "davidad", podcast: "trajectory",
+          episode: "Davidad – Merger, Wisdom, and the Worthy Successor",
+          date: "",
+          url: "https://t.co/BY6N8eMnaf" },
+        { person: "ben-buchanan", podcast: "yua",
+          episode: "Ben Buchanan Wants the U.S. to Win on AI. But Is It a Race or a Trap?",
+          date: "Nov 2026",
+          url: "https://www.iheart.com/podcast/867-your-undivided-attention-31156832/" },
+        { person: "ben-buchanan", podcast: "cogrev",
+          episode: "Spend the Lead on Safety: Biden AI Advisors Ben Buchanan & Tantum Collins on the Fate of the World",
+          date: "Nov 21, 2026",
+          url: "https://podcast.app/the-cognitive-revolution-p6019506" },
+        { person: "tantum-collins", podcast: "cogrev",
+          episode: "Spend the Lead on Safety: Biden AI Advisors Ben Buchanan & Tantum Collins on the Fate of the World",
+          date: "Nov 21, 2026",
+          url: "https://podcast.app/the-cognitive-revolution-p6019506" },
+        { person: "anil-seth", podcast: "yua",
+          episode: "How to Think About AI Consciousness With Anil Seth",
+          date: "Jul 4, 2024",
+          url: "https://www.iheart.com/podcast/867-your-undivided-attention-31156832/episode/how-to-think-about-ai-consciousness-192051275/" },
+        { person: "fabian-hedin", podcast: "cogrev",
+          episode: "1M+ Projects a Week, $600M ARR: Lovable CTO Fabian Hedin on Empowering Everyone to Shape the World",
+          date: "Nov 28, 2026",
+          url: "https://podcast.app/the-cognitive-revolution-p6019506" },
+        { person: "zvi-mowshowitz", podcast: "cogrev",
+          episode: "We’re Gonna Die By Default: Zvi Mowshowitz on ASI Preparedness",
+          date: "",
+          url: "https://podcast.app/the-cognitive-revolution-p6019506" },
+        { person: "anthony-aguirre", podcast: "fli",
+          episode: "Keep the Future Human (with Anthony Aguirre)",
+          date: "Mar 13, 2025",
+          url: "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7" },
+        { person: "jeffrey-ladish", podcast: "fli",
+          episode: "Why AIs Misbehave and How We Could Lose Control (with Jeffrey Ladish)",
+          date: "Feb 27, 2025",
+          url: "https://podcast.app/future-of-life-institute-podcast-p175221/episodes?page=7" },
+        { person: "nicholas-carlini", podcast: "fli",
+          episode: "Special: Defeating AI Defenses (with Nicholas Carlini and Nathan Labenz)",
+          date: "Mar 21, 2025",
+          url: "https://www.listennotes.com/zh-hant/podcasts/future-of-life/special-defeating-ai-IfQA-mhWcVg/" },
+        { person: "nathan-labenz", podcast: "fli",
+          episode: "Special: Defeating AI Defenses (with Nicholas Carlini and Nathan Labenz)",
+          date: "Mar 21, 2025",
+          url: "https://www.listennotes.com/zh-hant/podcasts/future-of-life/special-defeating-ai-IfQA-mhWcVg/" }
+      ];
+
+      /* Hosting links (dashed edges) — separate from guest appearances */
+      var HOSTS = [
+        { person: "nathan-labenz", podcast: "cogrev" }
+      ];
+
+      /* Fixed layout positions for the graph (viewBox 960 x 650) */
+      var POS = {
+        "davidad":        { x: 480, y: 318 },
+        "ben-buchanan":   { x: 480, y: 128 },
+        "anil-seth":      { x: 62,  y: 268 },
+        "tantum-collins": { x: 898, y: 268 },
+        "fabian-hedin":   { x: 648, y: 44 },
+        "zvi-mowshowitz": { x: 872, y: 44 },
+        "anthony-aguirre":{ x: 52,  y: 408 },
+        "jeffrey-ladish": { x: 322, y: 612 },
+        "nathan-labenz":  { x: 480, y: 452 },
+        "nicholas-carlini":{ x: 330, y: 428 },
+        "yua":            { x: 182, y: 128 },
+        "cogrev":         { x: 778, y: 128 },
+        "fli":            { x: 182, y: 505 },
+        "gradient":       { x: 480, y: 592 },
+        "trajectory":     { x: 778, y: 505 }
+      };
+
+      var personById = {}, podcastById = {};
+      PEOPLE.forEach(function (p) { personById[p.id] = p; });
+      PODCASTS.forEach(function (p) { podcastById[p.id] = p; });
+
+      function appearancesOf(personId) {
+        return APPEARANCES.filter(function (a) { return a.person === personId; });
+      }
+      function guestsOf(podcastId) {
+        var seen = {}, out = [];
+        APPEARANCES.forEach(function (a) {
+          if (a.podcast === podcastId && !seen[a.person]) { seen[a.person] = 1; out.push(a.person); }
+        });
+        return out;
+      }
+      /* People connected to a person through a shared podcast */
+      function connectionsOf(personId) {
+        var map = {}; /* otherId -> [podcastIds] */
+        appearancesOf(personId).forEach(function (a) {
+          guestsOf(a.podcast).forEach(function (other) {
+            if (other === personId) return;
+            if (!map[other]) map[other] = [];
+            if (map[other].indexOf(a.podcast) === -1) map[other].push(a.podcast);
+          });
+        });
+        return map;
+      }
+      function neighboursOf(id) {
+        var set = {};
+        APPEARANCES.forEach(function (a) {
+          if (a.person === id) set[a.podcast] = 1;
+          if (a.podcast === id) set[a.person] = 1;
+        });
+        HOSTS.forEach(function (h) {
+          if (h.person === id) set[h.podcast] = 1;
+          if (h.podcast === id) set[h.person] = 1;
+        });
+        return set;
+      }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      /* ================= Graph rendering ================= */
+      var SVGNS = "http://www.w3.org/2000/svg";
+      var svg = document.getElementById("graph");
+      var selected = null;
+      var filterType = "all";
+      var query = "";
+
+      function el(tag, attrs) {
+        var n = document.createElementNS(SVGNS, tag);
+        for (var k in attrs) n.setAttribute(k, attrs[k]);
+        return n;
+      }
+
+      var edgeEls = {}; /* "person|podcast" -> line */
+      APPEARANCES.forEach(function (a) {
+        var p = POS[a.person], q = POS[a.podcast];
+        var line = el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, "class": "edge" });
+        line.dataset.a = a.person; line.dataset.b = a.podcast;
+        svg.appendChild(line);
+        edgeEls[a.person + "|" + a.podcast] = line;
+      });
+      HOSTS.forEach(function (h) {
+        var p = POS[h.person], q = POS[h.podcast];
+        var line = el("line", { x1: p.x, y1: p.y, x2: q.x, y2: q.y, "class": "edge host" });
+        line.dataset.a = h.person; line.dataset.b = h.podcast;
+        svg.appendChild(line);
+        edgeEls[h.person + "|" + h.podcast + "|host"] = line;
+      });
+
+      var nodeEls = {};
+      function makeNode(id, kind) {
+        var pos = POS[id];
+        var g = el("g", { "class": "node " + kind, tabindex: "0", role: "button" });
+        g.dataset.id = id;
+        g.setAttribute("aria-label", (kind === "person" ? "Person: " : "Podcast: ") +
+          (kind === "person" ? personById[id].name : podcastById[id].name));
+        if (kind === "person") {
+          var p = personById[id];
+          var r = id === "davidad" ? 30 : 23;
+          g.appendChild(el("circle", { cx: pos.x, cy: pos.y, r: r + 9, "class": "halo" }));
+          var c = el("circle", { cx: pos.x, cy: pos.y, r: r, "class": "body" });
+          g.appendChild(c);
+          var ini = el("text", { x: pos.x, y: pos.y + 5, "text-anchor": "middle", "class": "initials" });
+          ini.textContent = p.initials; g.appendChild(ini);
+          var label = el("text", { x: pos.x, y: pos.y + r + 20, "text-anchor": "middle" });
+          label.textContent = p.short; g.appendChild(label);
+        } else {
+          var pod = podcastById[id];
+          var w = 168, h = pod.lines.length > 1 ? 56 : 46;
+          g.appendChild(el("rect", { x: pos.x - w / 2 - 8, y: pos.y - h / 2 - 8, width: w + 16, height: h + 16, rx: 14, "class": "halo" }));
+          var rect = el("rect", { x: pos.x - w / 2, y: pos.y - h / 2, width: w, height: h, rx: 10, "class": "body" });
+          g.appendChild(rect);
+          pod.lines.forEach(function (ln, i) {
+            var t = el("text", { x: pos.x, y: pos.y + (pod.lines.length > 1 ? (i === 0 ? -3 : 14) : 4), "text-anchor": "middle" });
+            t.textContent = ln; g.appendChild(t);
+          });
+          var cnt = el("text", { x: pos.x, y: pos.y + h / 2 + 17, "text-anchor": "middle", "class": "count" });
+          cnt.textContent = guestsOf(id).length + (guestsOf(id).length === 1 ? " guest" : " guests") + " in graph";
+          g.appendChild(cnt);
+        }
+        g.addEventListener("click", function () { select(id, true); });
+        g.addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(id, true); }
+        });
+        svg.appendChild(g);
+        nodeEls[id] = g;
+      }
+      PODCASTS.forEach(function (p) { makeNode(p.id, "podcast"); });
+      PEOPLE.forEach(function (p) { makeNode(p.id, "person"); });
+
+      function matchesQuery(id) {
+        if (!query) return true;
+        var name = personById[id] ? personById[id].name : podcastById[id].name;
+        var extra = personById[id] ? personById[id].role : podcastById[id].hosts;
+        return (name + " " + extra).toLowerCase().indexOf(query) !== -1;
+      }
+      function typeVisible(id) {
+        if (filterType === "all") return true;
+        var isPerson = !!personById[id];
+        return filterType === "people" ? isPerson : !isPerson;
+      }
+
+      function refreshGraph() {
+        var neigh = selected ? neighboursOf(selected) : null;
+        Object.keys(nodeEls).forEach(function (id) {
+          var g = nodeEls[id];
+          g.classList.toggle("selected", id === selected);
+          var dim = false;
+          if (neigh && id !== selected && !neigh[id]) dim = true;
+          g.classList.toggle("dim", dim);
+          g.classList.toggle("filtered-out", !(matchesQuery(id) && typeVisible(id)));
+        });
+        Object.keys(edgeEls).forEach(function (key) {
+          var line = edgeEls[key];
+          var a = line.dataset.a, b = line.dataset.b;
+          var lit = selected && (a === selected || b === selected);
+          line.classList.toggle("lit", !!lit);
+          line.classList.toggle("dim", !!selected && !lit);
+        });
+      }
+
+      /* ================= Detail panel ================= */
+      var detail = document.getElementById("detail");
+
+      function showLinkBtn(podcastId) {
+        return '<button class="show-link" data-select="' + podcastId + '">' + esc(podcastById[podcastId].name) + "</button>";
+      }
+      function renderDetail(id) {
+        var html = "";
+        if (personById[id]) {
+          var p = personById[id];
+          var apps = appearancesOf(id);
+          html += '<span class="kind">Person</span>';
+          html += "<h2>" + esc(p.name) + "</h2>";
+          html += '<p class="aka">' + esc(p.role) + " &middot; " + apps.length + (apps.length === 1 ? " appearance" : " appearances") + " in this graph</p>";
+          html += '<p class="bio">' + esc(p.bio) + "</p>";
+          html += "<h3>Podcasts they&rsquo;ve been on</h3>";
+          apps.forEach(function (a) {
+            html += '<div class="appearance">' + showLinkBtn(a.podcast);
+            html += '<span class="ep">&ldquo;' + esc(a.episode) + "&rdquo;</span>";
+            html += '<span class="meta">';
+            if (a.date) html += "<span>" + esc(a.date) + "</span>";
+            html += '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">Episode page &nearr;</a>';
+            html += "</span></div>";
+          });
+          var hosted = HOSTS.filter(function (h) { return h.person === id; });
+          hosted.forEach(function (h) {
+            html += '<div class="appearance">' + showLinkBtn(h.podcast);
+            html += '<span class="ep">Hosts this show</span></div>';
+          });
+          var conns = connectionsOf(id);
+          var connIds = Object.keys(conns);
+          html += "<h3>Connected through shared podcasts</h3>";
+          if (connIds.length) {
+            connIds.forEach(function (other) {
+              var via = conns[other].map(function (pid) { return podcastById[pid].short; }).join(", ");
+              html += '<button class="person-link" data-select="' + other + '">' + esc(personById[other].short) +
+                      " <small>via " + esc(via) + "</small></button>";
+            });
+          } else {
+            html += '<p class="empty-note">No shared podcasts yet in this collection.</p>';
+          }
+        } else {
+          var pod = podcastById[id];
+          var guests = guestsOf(id);
+          html += '<span class="kind pod">Podcast</span>';
+          html += "<h2>" + esc(pod.name) + "</h2>";
+          html += '<p class="aka">' + esc(pod.hosts) + "</p>";
+          html += '<p class="bio">' + esc(pod.bio) + "</p>";
+          html += "<h3>Guests in this graph (" + guests.length + ")</h3>";
+          guests.forEach(function (gid) {
+            var ga = APPEARANCES.filter(function (a) { return a.podcast === id && a.person === gid; });
+            ga.forEach(function (a) {
+              html += '<div class="appearance"><button class="show-link" data-select="' + gid + '">' + esc(personById[gid].name) + "</button>";
+              html += '<span class="ep">&ldquo;' + esc(a.episode) + "&rdquo;</span>";
+              html += '<span class="meta">';
+              if (a.date) html += "<span>" + esc(a.date) + "</span>";
+              html += '<a href="' + esc(a.url) + '" target="_blank" rel="noopener">Episode page &nearr;</a>';
+              html += "</span></div>";
+            });
+          });
+          var hosts = HOSTS.filter(function (h) { return h.podcast === id; });
+          hosts.forEach(function (h) {
+            html += '<div class="appearance"><button class="show-link" data-select="' + h.person + '">' +
+                    esc(personById[h.person].name) + '</button><span class="ep">Host of this show</span></div>';
+          });
+          var shared = {};
+          guests.forEach(function (gid) {
+            appearancesOf(gid).forEach(function (a) { if (a.podcast !== id) shared[a.podcast] = 1; });
+          });
+          var sharedIds = Object.keys(shared);
+          if (sharedIds.length) {
+            html += "<h3>Its guests also appear on</h3>";
+            sharedIds.forEach(function (pid) {
+              html += '<button class="person-link" data-select="' + pid + '">' + esc(podcastById[pid].short) + "</button>";
+            });
+          }
+        }
+        detail.innerHTML = html;
+        detail.querySelectorAll("[data-select]").forEach(function (b) {
+          b.addEventListener("click", function () { select(b.getAttribute("data-select"), true); });
+        });
+      }
+
+      /* ================= Directory cards ================= */
+      function renderCards() {
+        var pc = document.getElementById("people-cards");
+        var qc = document.getElementById("pod-cards");
+        pc.innerHTML = ""; qc.innerHTML = "";
+        var anyP = false, anyPod = false;
+        PEOPLE.forEach(function (p) {
+          if (!matchesQuery(p.id) || (filterType !== "all" && filterType !== "people")) return;
+          anyP = true;
+          var apps = appearancesOf(p.id);
+          var b = document.createElement("button");
+          b.className = "card" + (selected === p.id ? " active" : "");
+          b.innerHTML = '<span class="badge">' + apps.length + (apps.length === 1 ? " appearance" : " appearances") + "</span>" +
+            "<h3>" + esc(p.name) + "</h3>" +
+            '<p class="role">' + esc(p.role) + "</p>" +
+            '<ul class="shows">' + apps.map(function (a) { return "<li>" + esc(podcastById[a.podcast].name) + "</li>"; }).join("") + "</ul>";
+          b.addEventListener("click", function () { select(p.id, true); });
+          pc.appendChild(b);
+        });
+        PODCASTS.forEach(function (pod) {
+          if (!matchesQuery(pod.id) || (filterType !== "all" && filterType !== "pods")) return;
+          anyPod = true;
+          var guests = guestsOf(pod.id);
+          var b = document.createElement("button");
+          b.className = "card" + (selected === pod.id ? " active" : "");
+          b.innerHTML = '<span class="badge pod">' + guests.length + (guests.length === 1 ? " guest" : " guests") + " in graph</span>" +
+            "<h3>" + esc(pod.name) + "</h3>" +
+            '<p class="role">' + esc(pod.hosts) + "</p>" +
+            '<ul class="shows">' + guests.map(function (gid) { return "<li>" + esc(personById[gid].short) + "</li>"; }).join("") + "</ul>";
+          b.addEventListener("click", function () { select(pod.id, true); });
+          qc.appendChild(b);
+        });
+        document.getElementById("people-none").style.display = anyP ? "none" : "block";
+        document.getElementById("pods-none").style.display = anyPod ? "none" : "block";
+        document.getElementById("people-block").style.display = (filterType === "pods") ? "none" : "";
+        document.getElementById("pods-block").style.display = (filterType === "people") ? "none" : "";
+      }
+
+      function select(id, scroll) {
+        selected = id;
+        renderDetail(id);
+        refreshGraph();
+        renderCards();
+        if (scroll && window.innerWidth <= 900) {
+          detail.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+
+      /* ================= Toolbar ================= */
+      document.getElementById("search").addEventListener("input", function (ev) {
+        query = ev.target.value.trim().toLowerCase();
+        refreshGraph(); renderCards();
+      });
+      function setFilter(f) {
+        filterType = f;
+        [["filter-all", "all"], ["filter-people", "people"], ["filter-pods", "pods"]].forEach(function (pair) {
+          document.getElementById(pair[0]).setAttribute("aria-pressed", pair[1] === f ? "true" : "false");
+        });
+        refreshGraph(); renderCards();
+      }
+      document.getElementById("filter-all").addEventListener("click", function () { setFilter("all"); });
+      document.getElementById("filter-people").addEventListener("click", function () { setFilter("people"); });
+      document.getElementById("filter-pods").addEventListener("click", function () { setFilter("pods"); });
+      document.getElementById("btn-davidad").addEventListener("click", function () { select("davidad", true); });
+
+      /* ================= Stats, sources, data export ================= */
+      document.getElementById("stats").innerHTML =
+        '<span class="stat"><strong>' + PEOPLE.length + "</strong> people</span>" +
+        '<span class="stat"><strong>' + PODCASTS.length + "</strong> podcasts</span>" +
+        '<span class="stat"><strong>' + APPEARANCES.length + "</strong> appearances</span>" +
+        '<span class="stat">Seed guest: <strong>Davidad</strong> &middot; ' + appearancesOf("davidad").length + " shows</span>";
+
+      var sourceUrls = {};
+      APPEARANCES.forEach(function (a) { sourceUrls[a.url] = 1; });
+      document.getElementById("source-list").innerHTML =
+        Object.keys(sourceUrls).map(function (u) {
+          return '<li><a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(u.replace(/^https?:\/\//, "")) + "</a></li>";
+        }).join("");
+
+      function dataset() {
+        return {
+          people: PEOPLE.map(function (p) { return { id: p.id, name: p.name, role: p.role, bio: p.bio }; }),
+          podcasts: PODCASTS.map(function (p) { return { id: p.id, name: p.name, hosts: p.hosts, bio: p.bio }; }),
+          appearances: APPEARANCES,
+          hosts: HOSTS
+        };
+      }
+      var dataJson = JSON.stringify(dataset(), null, 2);
+      document.getElementById("data-preview").textContent = dataJson.slice(0, 1600) + "\n  …";
+
+      function download(name, text, type) {
+        var blob = new Blob([text], { type: type });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 800);
+      }
+      document.getElementById("dl-data").addEventListener("click", function () {
+        download("data.json", dataJson, "application/json");
+      });
+      document.getElementById("copy-data").addEventListener("click", function () {
+        var note = document.getElementById("copy-note");
+        function done() { note.textContent = "Copied."; setTimeout(function () { note.textContent = ""; }, 2200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(dataJson).then(done, function () { note.textContent = "Copy failed — use Download."; });
+        } else { note.textContent = "Copy unavailable — use Download."; }
+      });
+      var README = [
+        "# Podcast Guest Graph",
+        "",
+        "An interactive map of podcast guests: click a person to see every podcast",
+        "they have been on; click a podcast to see its guests, and follow the links",
+        "between people who share a show.",
+        "",
+        "## Files",
+        "",
+        "- `index.html` — the whole site: one self-contained page (markup, styles,",
+        "  and the dataset are all in this file). No build step, no server, no database.",
+        "- `data.json` — the dataset on its own (people, podcasts, appearances),",
+        "  in the same shape the page uses, for reuse in other tools.",
+        "",
+        "## Run it",
+        "",
+        "Open `index.html` in a browser, or serve the folder with any static host",
+        "(GitHub Pages, Netlify, Vercel, Cloudflare Pages).",
+        "",
+        "## Add a guest or a show",
+        "",
+        "Edit the `PEOPLE`, `PODCASTS`, and `APPEARANCES` lists near the top of the",
+        "script in `index.html`, and add a position for the new node in `POS`.",
+        "The graph, directory cards, and counts rebuild from the data.",
+        "",
+        "## License",
+        "",
+        "MIT — fork it, change it, host your own copy.",
+        ""
+      ].join("\n");
+      document.getElementById("dl-readme").addEventListener("click", function () {
+        download("README.md", README, "text/markdown");
+      });
+      var LICENSE_TEXT = [
+        "MIT License",
+        "",
+        "Permission is hereby granted, free of charge, to any person obtaining a copy",
+        "of this software and associated documentation files (the “Software”), to deal",
+        "in the Software without restriction, including without limitation the rights",
+        "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+        "copies of the Software, and to permit persons to whom the Software is",
+        "furnished to do so, subject to the following conditions:",
+        "",
+        "The above copyright notice and this permission notice shall be included in all",
+        "copies or substantial portions of the Software.",
+        "",
+        "THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR",
+        "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
+        "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
+        "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+        "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
+        "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
+        "SOFTWARE.",
+        ""
+      ].join("\n");
+      document.getElementById("dl-license").addEventListener("click", function () {
+        download("LICENSE", LICENSE_TEXT, "text/plain");
+      });
+      document.getElementById("dl-page").addEventListener("click", function () {
+        var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+        download("index.html", html, "text/html");
+      });
+
+      /* Open on Davidad — the seed guest */
+      select("davidad", false);
+    </script>
+  </body>
+</html>
