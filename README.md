@@ -4,6 +4,8 @@ An interactive map of podcast guests: click a person to see every podcast
 they have been on; click a podcast to see its guests, and follow the links
 between people who share a show.
 
+**Live site:** [Podcast Guest Graph](https://muse.ai/s/podcast-guest-graph-xml6xixzpxkxrxwxmm/7Yn-VFoELlMBmM9-rNIhgJdMEfqPqhMLJ9TnEhLfxu8)
+
 ## Files
 
 - `index.html` — the whole site: one self-contained page (markup, styles,
